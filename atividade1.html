@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Back End</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+    <script>
+        function pesquisarCep(){
+            const cep = document.getElementById("cep").value
+            const resposta = document.getElementById("resposta")
+            
+            const validacep = /^[0-9]{8}$/
+            if(validacep.test(cep)){
+                resposta.innerHTML = '<div class="notification is-info">Buscando...</div>'
+                
+                fetch("https://viacep.com.br/ws/" + cep + "/json/")
+                    .then(response => response.json())
+                    .then(data => preencherEndereco(data))
+                    .catch(error => {
+                        resposta.innerHTML = '<div class="notification is-danger">Erro na consulta</div>'
+                    })
+            }else{
+                resposta.innerHTML = '<div class="notification is-danger">O CEP digitado está fora do padrão aceito.</div>'
+            }
+        }
+        
+        function preencherEndereco(conteudo){
+            const resposta = document.getElementById("resposta")
+            
+            if(conteudo.erro){
+                resposta.innerHTML = '<div class="notification is-danger">O CEP digitado está incorreto</div>'
+                document.getElementById("cep").value = ""
+            } else {
+                resposta.innerHTML = `
+                    <div class="box">
+                        <pre>${JSON.stringify(conteudo, null, 2)}</pre>
+                    </div>
+                `
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <div class="container" style="max-width: 500px; margin-top: 50px;">
+        <div class="box">
+            <div class="field">
+                <label class="label">CEP:</label>
+                <div class="control">
+                    <input class="input" type="text" id="cep">
+                </div>
+            </div>
+            
+            <div class="control">
+                <button class="button is-primary" onclick="pesquisarCep()">Enviar</button>
+            </div>
+        </div>
+        
+        <div id="resposta"></div>
+    </div>
+</body>
+</html>
